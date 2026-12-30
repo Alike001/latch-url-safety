@@ -1,0 +1,85 @@
+version: "1"
+kind: miner
+slug: latch-url-safety
+protocol: generic
+name: Latch URL Safety
+description: >-
+  Is a URL listed for phishing or malware? It is looked up in three open lists
+  whose terms allow paid use, each fetched from its publisher: the CERT Polska
+  Warning List (domains, with every subdomain), Phishing.Database (links and
+  domains tested as still active, MIT) and The Block List Project (phishing and
+  malware domains, MIT, with the list's date). It is also resolved through two
+  protective DNS resolvers run by different organisations (Cloudflare 1.1.1.2,
+  Quad9) and compared with unfiltered DNS. detections is the number of these
+  five sources that flag the URL, its host or a listed parent domain, and each
+  one is named. A whole shared host (bit.ly, sites.google.com, 000webhostapp.com)
+  is never flagged, only a listed URL on it. A name that does not resolve is
+  Unknown, not Safe. The URL itself is never opened.
+base_url: https://latch-url-safety.vercel.app
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 600
+circuit_threshold: 3
+circuit_cooldown_seconds: 15
+
+docs:
+  repository: https://github.com/Alike001/latch-url-safety
+
+endpoints:
+  - path: /url-safe
+    external_path: /url-safe
+    method: GET
+    description: >-
+      Is this URL safe to open? Returns verdict (Safe, Malicious or Unknown), detections
+      (how many of the five sources flag it), which sources flag it and why, and a
+      one- or two-sentence summary. Example: url=http://malware.wicar.org/data/eicar.com.
+    intents:
+      - URL_SAFE_GENERAL
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: >-
+              The URL or host name, with or without http(s)://; defanged hxxp and [.]
+              are accepted.
+
+input_schema:
+  type: object
+  required: [url]
+  additionalProperties: false
+  properties:
+    url: { type: string }
+
+output_schema:
+  type: object
+  required: [url, verdict, detections, summary]
+  properties:
+    url: { type: string, description: "The URL checked" }
+    host: { type: string }
+    verdict: { type: string, enum: [Safe, Suspicious, Malicious, Unknown] }
+    detections: { type: integer, description: "Number of the five sources flagging the URL" }
+    sources_checked: { type: integer }
+    flagged_by: { type: array, description: "Each flagging source, what it matched and what it lists" }
+    sources: { type: array, items: { type: string } }
+    sources_unavailable: { type: array, items: { type: string } }
+    host_resolves: { type: [boolean, "null"] }
+    summary: { type: string, description: "One- or two-sentence summary of the check" }
+    list_dates: { type: object }
+    checked_at: { type: string }
+
+intent_mapping:
+  URL_SAFE_GENERAL:
+    endpoint: /url-safe
+    input:
+      url: { from: url }
+    output:
+      detections: { path: detections }
+
+semantics:
+  signal_mapping:
+    label_field: detections
+    reason_field: summary
+  supported_intents:
+    - URL_SAFE_GENERAL
