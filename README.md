@@ -63,3 +63,14 @@ npm run serve     # http://localhost:3000/url-safe?url=example.com
 Each request and answer is logged as one JSON line, so a validation run can be checked afterwards.
 
 MIT licence.
+
+## On Telegraph
+
+- **Miner 7869** on the Telegraph network (Ethereum Sepolia testnet), floor price $0.01 test USDC.
+- Live endpoint: [https://latch-url-safety.vercel.app/url-safe](https://latch-url-safety.vercel.app/url-safe), hosted on Vercel.
+- Validation by Telegraph's own validator:
+  - `URL_SAFE_GENERAL`: **Approved**, passed 4 of 5 graded questions; needed 3 (2026-12-31 05:49 UTC).
+  Check it yourself: `curl https://devnode.telegraphprotocol.com/api/miners/7869/validation`
+- Bought through Telegraph MCP: receipt `0xef5df547…a4919b`, recorded in [`evidence/part2-mcp/2026-12-31T07-15-45-260Z-miners-paid.json`](https://github.com/Alike001/latch/blob/main/evidence/part2-mcp/2026-12-31T07-15-45-260Z-miners-paid.json).
+- Part of [Latch](https://github.com/Alike001/latch), Telegraph Season II Part 2. The demo video and every Miner's results are in [`docs/PART2_SUBMISSION.md`](https://github.com/Alike001/latch/blob/main/docs/PART2_SUBMISSION.md).
+
