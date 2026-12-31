@@ -75,7 +75,10 @@ intent_mapping:
     input:
       url: { from: url }
     output:
+      url: { path: url }
+      verdict: { path: verdict }
       detections: { path: detections }
+      summary: { path: summary }
 
 semantics:
   signal_mapping:
